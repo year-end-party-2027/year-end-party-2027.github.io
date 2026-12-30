@@ -237,10 +237,13 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: n
 .stack { display: grid; gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
 .countdown {
   display: grid; place-items: center;
-  min-height: 300px;
+  min-height: 250px;
   perspective: 600px;
-  font: 900 13rem/1 var(--font);
+  font: 900 min(13rem, 48vw)/1 var(--font); /* "10" has to fit a 320px phone */
+  letter-spacing: -.04em;
 }
+/* Two lines are reserved, so the machine never changes height mid-count */
+.tease { display: grid; place-items: center; min-height: 60px; font-size: 1.375rem; line-height: 1.3; font-weight: 700; text-align: center; text-wrap: balance; }
 .countdown span { display: block; text-shadow: 0 2px 0 #F3C6CA, 0 5px 0 #E9A3A9, 0 8px 0 #DE8089, 0 11px 0 #D45F6A, 0 22px 26px rgba(0,0,0,.35); }
 
 .bonus {
@@ -452,7 +455,7 @@ noscript { position: relative; z-index: 5; display: block; padding: 24px; }
         <path fill="#DB0011" d="M0 50 50 0v100zM200 50 150 0v100zM50 0h100l-50 50zM50 100h100l-50-50z"/>
       </svg>
       <b>HSBC</b>
-      <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Sound">
+      <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sound">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>
           <path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>
@@ -475,7 +478,8 @@ noscript { position: relative; z-index: 5; display: block; padding: 24px; }
       <!-- Step 2a -->
       <section class="pad" data-view="processing" hidden>
         <h2 tabindex="-1">Your bonus lands in...</h2>
-        <div class="countdown" aria-hidden="true"><span id="count">3</span></div>
+        <div class="countdown" aria-hidden="true"><span id="count">10</span></div>
+        <p class="tease" id="tease" aria-hidden="true"></p>
       </section>
 
       <!-- Step 2b -->
@@ -594,7 +598,9 @@ const COLORS = [RED, WHITE, GOLD];
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 
 /* ==================================================================
-   SOUND: a soft lounge loop plus bell-like effects, muted by default.
+   SOUND: a soft lounge loop plus bell-like effects, on by default.
+   Browsers block audio until the first tap or key press, so the music
+   starts right there (or at once, where the browser allows it).
    Everything is pure tones in C major with rounded attacks. No noise
    bursts anywhere, so nothing can sound like a bang.
    ================================================================== */
@@ -605,7 +611,7 @@ const sound = (() => {
   const CHORDS = [[41, 57, 60, 64, 65], [40, 55, 59, 62, 64], [38, 57, 60, 62, 65], [36, 55, 59, 60, 64]];
   const ARP = [1, 3, 2, 4, 3, 2, 4, 3];
   const SPARKLE = [84, 86, 88, 91, 93, 96]; // C major pentatonic, high and light
-  let ctx = null, on = false, master, dry, echo, timer = 0, nextBar = 0, bar = 0, lastSparkle = 0, claims = 0;
+  let ctx = null, on = true, tapped = -1e9, starting, master, dry, echo, timer = 0, nextBar = 0, bar = 0, lastSparkle = 0, claims = 0;
 
   function init() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -634,6 +640,7 @@ const sound = (() => {
   }
 
   function playBar(at) {
+    if (!on) { bar++; return; } // muted: keep time without building notes
     const [bass, ...chord] = CHORDS[bar % CHORDS.length];
     chord.forEach(m => note(m, at, BAR * 1.5, .028, { type: 'triangle', attack: .5, wet: .2 })); // pad
     [0, 1.5, 2, 3.5].forEach((b, i) => note(bass + (i % 2 ? 12 : 0), at + b * BEAT, .5, .09, { type: 'triangle', attack: .02, wet: 0 }));
@@ -643,6 +650,7 @@ const sound = (() => {
   }
 
   function schedule() {
+    if (ctx.state !== 'running') return; // the clock is frozen: notes would pile up
     if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + .08;
     while (nextBar < ctx.currentTime + .6) { playBar(nextBar); nextBar += BAR; }
   }
@@ -650,7 +658,8 @@ const sound = (() => {
   const run = (notes, step, len, vol, opts) => notes.forEach((m, i) => note(m, ctx.currentTime + .01 + i * step, len, vol, opts));
   const fx = {
     insert: () => { claims = 0; run([60, 64, 67, 72], .11, .7, .06); },
-    count:  () => run([67], 0, .5, .06),
+    // One step up the scale per second, so the tension climbs
+    count:  n => run(n > 3 ? [[60, 62, 64, 67, 69, 72, 74][10 - n]] : [[76, 84], [79, 88], [84, 91]][3 - n], 0, .6, n > 3 ? .06 : .05),
     claim:  () => run([[76, 79], [79, 84], [84, 88]][claims++ % 3], .09, .7, .06),
     print:  () => run([60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84], .15, .4, .035),
     // Fireworks: a small falling glitter of bells, never more than a few per second
@@ -668,19 +677,39 @@ const sound = (() => {
     if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume();
   });
 
+  function start() {
+    if (!ctx) { init(); timer = setInterval(schedule, 150); }
+    starting = ctx.resume();
+    starting.then(schedule);
+    fade();
+  }
+  // Fade, never cut
+  function fade() {
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(on ? .9 : 0, now, on ? .35 : .12);
+  }
+
+  // Any tap or key wakes the audio, except on the sound button, which decides for itself
+  for (const type of ['click', 'keydown']) document.addEventListener(type, e => {
+    if (!on || (ctx && ctx.state === 'running') || e.target.closest?.('#sound')) return;
+    tapped = performance.now();
+    start();
+  }, true);
+
   return {
+    start,
     toggle() {
       on = !on;
-      if (on && !ctx) init();
-      if (on) ctx.resume();
-      const now = ctx.currentTime;
-      master.gain.cancelScheduledValues(now);
-      master.gain.setTargetAtTime(on ? .9 : 0, now, on ? .35 : .12); // fade, never cut
-      clearInterval(timer);
-      if (on) { schedule(); timer = setInterval(schedule, 150); }
+      if (on) start(); else if (ctx) fade();
       return on;
     },
-    play(name) { if (on && ctx) fx[name](); }
+    play(name, arg) {
+      if (!on || !ctx) return;
+      if (ctx.state === 'running') fx[name](arg);
+      // The tap that wakes the audio should be heard too
+      else if (performance.now() - tapped < 200) starting.then(() => fx[name](arg));
+    }
   };
 })();
 
@@ -992,7 +1021,8 @@ async function insertCard() {
   sound.play('insert');
   show.unlock();
   await animate(card, { transform: [cardRest, cardIn] }, 550, 'cubic-bezier(.6,0,.7,.4)', { fill: 'forwards' });
-  $('count').textContent = '3';
+  $('count').textContent = '10';
+  $('tease').textContent = '';
   setView('processing');
   await Promise.all([
     countdown(),
@@ -1006,13 +1036,33 @@ async function insertCard() {
   busy = false;
 }
 
-// New Year countdown, 1.2 seconds in all
+// New Year countdown: ten real seconds, with a teaser line that keeps changing
+const TEASERS = {
+  10: 'Counting your bonuses. Twice.',
+  8: 'Chilling the cocktails...',
+  6: 'Polishing the disco ball...',
+  4: 'Warming up the dance floor...',
+  2: 'Almost there. Don’t blink!',
+  1: 'Here it comes!'
+};
 async function countdown() {
-  for (const n of ['3', '2', '1']) {
+  const start = performance.now();
+  for (let n = 10; n > 0; n--) {
     $('count').textContent = n;
-    sound.play('count');
-    animate($('count'), { transform: ['translateZ(-500px) rotateY(-80deg)', 'translateZ(0) rotateY(0)', 'translateZ(60px) rotateY(8deg)'], opacity: [0, 1, 1] }, 390);
-    await wait(400);
+    sound.play('count', n);
+    animate($('count'), {
+      transform: ['translateZ(-500px) rotateY(-80deg)', 'translateZ(0) rotateY(0)', 'translateZ(60px) rotateY(8deg)'],
+      opacity: [0, 1, 1], offset: [0, .35, 1]
+    }, 980);
+    if (TEASERS[n]) {
+      $('tease').textContent = TEASERS[n];
+      say(TEASERS[n]);
+      animate($('tease'), { transform: ['translateY(14px)', 'none'], opacity: [0, 1] }, 350);
+      show.small();
+    }
+    if (n <= 3) sign.cheer();
+    // Aim at the clock, not at the previous tick, so ten seconds stay ten seconds
+    await wait(start + (11 - n) * 1000 - performance.now());
   }
 }
 
@@ -1194,6 +1244,7 @@ $('withdraw').addEventListener('click', withdraw);
 $('replay').addEventListener('click', replay);
 $('sound').addEventListener('click', () => $('sound').setAttribute('aria-pressed', String(sound.toggle())));
 
+sound.start();
 fitCard();
 sign.newYear();
 try { if (CONFIG.rsvpEndpoint && localStorage.getItem('yep-2027-rsvp')) showConfirmed(''); } catch { /* private mode */ }
