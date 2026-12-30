@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HSBC Innovation Banking Year End Party</title>
+<meta name="description" content="Your 2027 Year End Bonus is ready. Sunday, January 17, 2027, 12:30 at Abraxas Bar.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -50 200 200'%3E%3Cpath fill='%23fff' d='M50 0h100v100H50z'/%3E%3Cpath fill='%23DB0011' d='M0 50 50 0v100zM200 50 150 0v100zM50 0h100l-50 50zM50 100h100l-50-50z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --red: #DB0011;
+  --red-deep: #A8000B;        /* pressed / hover shade of HSBC Red */
+  --black: #000000;
+  --obsidian: #14161A;
+  --white: #FFFFFF;
+  --surface: #F4F4F4;
+  --grey: #767676;            /* secondary text, on pure white only (4.5:1) */
+  --teal: #008580;            /* confirmed / unlocked states only */
+  --gold: #E5C171;            /* fireworks and sparkle only */
+  --font: 'Univers Next', 'Inter', Arial, Helvetica, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --cut: 28px;                /* cropped-hexagon corner size */
+  --frame: 12px;              /* ATM side frame */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: radial-gradient(110% 75% at 50% 105%, #7A0009, #2A0003 55%, var(--black)) fixed var(--black); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  color: var(--white);
+  font: 400 1rem/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, p, dl, dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--focus, var(--white)); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Canvas layers ---------- */
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#sky { z-index: 0; }
+#confetti { z-index: 10; }
+
+/* ---------- Stage ---------- */
+.stage {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 24px, 520px);
+  margin: auto;
+  padding: max(12px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom));
+}
+
+/* ---------- 3D "2027" sign standing on the machine ---------- */
+.signbox {
+  --size: min(33vw, 21vh, 190px);
+  --k: 1;
+  position: relative;
+  z-index: 1;
+  height: calc(var(--size) * .73 * var(--k));
+  margin-top: 14px;
+  perspective: 700px;
+  perspective-origin: 50% 20%;
+  transition: height .5s var(--ease);
+}
+.stage[data-step="processing"] .signbox, .stage[data-step="bonuses"] .signbox { --k: .62; }
+.stage[data-step="done"] .signbox { --k: .6; }
+.sign {
+  position: absolute;
+  left: 50%; bottom: 0;
+  display: flex;
+  gap: .03em;
+  font: 900 var(--size)/.73 var(--font);
+  letter-spacing: 0;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) scale(var(--k)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .5s var(--ease);
+}
+.sign, .digit, .sway { transform-style: preserve-3d; }
+.sway { position: relative; width: .66em; height: .73em; animation: sway 3.6s ease-in-out infinite alternate; }
+.digit:nth-child(2) .sway { animation-delay: -.9s; }
+.digit:nth-child(3) .sway { animation-delay: -1.8s; }
+.digit:nth-child(4) .sway { animation-delay: -2.7s; }
+@keyframes sway { from { transform: rotateY(-26deg) rotateX(5deg); } to { transform: rotateY(26deg) rotateX(-3deg); } }
+.sway i { position: absolute; inset: 0; font-style: normal; text-align: center; color: var(--shade); transform: translateZ(var(--z)); }
+
+/* ---------- The machine ---------- */
+.atm {
+  position: relative;
+  z-index: 2;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.fascia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 8px 0 calc(var(--cut) + 4px);
+  background: var(--surface);
+  color: var(--black);
+}
+.fascia svg.hex { width: 44px; height: 22px; }
+.fascia b { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.sound {
+  margin-left: auto;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+}
+.sound:focus-visible { outline-color: var(--black); outline-offset: -4px; }
+.sound svg { width: 22px; height: 22px; }
+.sound .waves { display: none; }
+.sound[aria-pressed="true"] .waves { display: inline; }
+.sound[aria-pressed="true"] .mute { display: none; }
+
+/* White welcome screen, then HSBC Red once the bonuses are running */
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-inline: var(--frame) solid var(--surface);
+  background: var(--white);
+  color: var(--black);
+  transition: background .35s;
+}
+
+.stage:not([data-step="welcome"]) .screen { background: var(--red); color: var(--white); }
+.stage[data-step="welcome"] .screen { --focus: var(--black); }
+
+.base { position: relative; height: 58px; background: var(--surface); }
+/* One slot does both jobs: the card goes in, the invitation comes out */
+.slit {
+  position: absolute;
+  left: calc(var(--cut) + 2px); right: calc(var(--cut) + 2px); bottom: 16px;
+  height: 14px;
+  background: var(--black);
+}
+.slit::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0 auto;
+  height: 3px;
+  background: var(--red);
+}
+.tray {
+  position: relative;
+  z-index: 3;
+  margin: -23px calc(var(--cut) + 8px) 0;
+  overflow: hidden;
+}
+/* Shadow cast by the lip of the slot */
+.cardbox::after, .ticket::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  background: linear-gradient(rgba(0, 0, 0, .6), transparent);
+  pointer-events: none;
+}
+
+/* ---------- Primary button: one hexagon end, soft red glow ---------- */
+.cta { position: relative; display: block; width: 100%; isolation: isolate; }
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 4px 6px -2px;
+  z-index: -1;
+  background: var(--red);
+  filter: blur(18px);
+  opacity: 0;
+}
+.cta.glow::before { animation: glow 1.8s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+.cta > button {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 34px 10px 22px;
+  background: var(--red);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  text-align: left;
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%);
+  transition: background .2s, transform .15s;
+}
+.cta > button:hover { background: var(--red-deep); }
+.cta > button:active { transform: scale(.985); }
+/* clip-path hides the button's own outline, so the wrapper shows focus */
+.cta > button:focus-visible { outline: none; }
+.cta:has(> button:focus-visible) { outline: 3px solid var(--focus, var(--white)); outline-offset: 3px; }
+
+/* ---------- Step 1: welcome ---------- */
+.pad { padding: 22px 20px 26px; }
+.org { font-weight: 600; font-size: 1.0625rem; }
+.welcome h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(2.3rem, 11.6vw, 3.6rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.welcome .lead { margin-bottom: 24px; font-size: 1.125rem; line-height: 1.4; text-wrap: balance; }
+
+/* ---------- The bank card waiting in the slot ---------- */
+.bankcard {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1.586;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+  background: var(--red);
+  /* Resting position: top third already inside the machine */
+  transform: translateY(-34%);
+  cursor: pointer;
+}
+.cardbox { position: relative; width: min(100%, 300px); margin: 0 auto; overflow: hidden; }
+.bankcard .geo { position: absolute; right: 0; top: 0; height: 100%; width: 64%; }
+.bankcard .txt { position: absolute; left: 18px; bottom: 14px; line-height: 1.25; font-weight: 600; }
+.bankcard .txt span { display: block; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
+
+/* ---------- Step 2: processing and bonuses ---------- */
+.screen h2 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; }
+.stack { display: grid; gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+.countdown {
+  display: grid; place-items: center;
+  min-height: 300px;
+  perspective: 600px;
+  font: 900 13rem/1 var(--font);
+}
+.countdown span { display: block; text-shadow: 0 2px 0 #F3C6CA, 0 5px 0 #E9A3A9, 0 8px 0 #DE8089, 0 11px 0 #D45F6A, 0 22px 26px rgba(0,0,0,.35); }
+
+.bonus {
+  position: relative;
+  width: 100%;
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: 50px 1fr 26px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+  background: rgba(0, 0, 0, .2);
+  color: var(--white);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  transition: background .35s, color .35s;
+}
+.bonus:hover { background: rgba(0, 0, 0, .3); }
+.bonus:focus-visible { outline-offset: -4px; }
+.bonus small { float: right; margin-top: 3px; font-size: .8125rem; line-height: 1.3; }
+.bonus strong { display: block; font-size: 1.125rem; line-height: 1.25; }
+.bonus .desc { display: block; margin-top: 2px; font-size: .875rem; line-height: 1.35; color: var(--white); transition: color .35s; }
+.bonus .badge {
+  width: 50px; height: 43px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .16);
+  color: var(--white);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  transition: background .35s;
+}
+.bonus .badge svg { width: 26px; height: 26px; }
+.bonus .tick {
+  width: 26px; height: 26px;
+  border: 2px solid var(--white);
+  display: grid; place-items: center;
+  color: var(--white);
+}
+.bonus .tick svg { width: 16px; height: 16px; opacity: 0; }
+.bonus[aria-pressed="true"] { background: var(--white); color: var(--black); cursor: default; }
+.bonus[aria-pressed="true"]:focus-visible { outline-color: var(--black); }
+.bonus[aria-pressed="true"] .desc { color: var(--grey); }
+.bonus[aria-pressed="true"] .badge { background: var(--red); }
+.bonus[aria-pressed="true"] .tick { background: var(--teal); border-color: var(--teal); }
+.bonus[aria-pressed="true"] .tick svg { opacity: 1; }
+
+.claim {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 12px;
+  border: 2px solid var(--white);
+  font-weight: 600;
+  transition: background .3s, border-color .3s;
+}
+.claim:hover { background: rgba(255, 255, 255, .14); }
+.claim:disabled { background: none; border-color: transparent; color: var(--white); cursor: default; opacity: 1; }
+
+/* On the red screen the main button flips to white */
+.cta.light::before { background: var(--white); }
+.cta.light > button { background: var(--white); color: var(--red); }
+.cta.light > button:hover { background: var(--surface); }
+
+/* ---------- Step 3: the machine shrinks to a header ---------- */
+.done { padding: 16px 20px; }
+
+/* ---------- The party pass ---------- */
+.ticket { position: relative; color: var(--black); }
+.ticket .paper {
+  position: relative;
+  background: var(--white);
+  padding-bottom: 26px;
+  /* Torn receipt edge */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+}
+.ticket .band { position: relative; display: block; width: 100%; height: 76px; overflow: hidden; background: var(--red); }
+.ticket .band svg { position: absolute; right: -26px; top: 0; height: 100%; aspect-ratio: 2; }
+.ticket .band p { position: absolute; left: 20px; bottom: 14px; color: var(--white); font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
+/* Gold foil sweep, once, when the pass lands */
+.ticket .band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, var(--gold) 50%, transparent 62%);
+  transform: translateX(-100%);
+}
+.ticket.landed .band::after { animation: foil 1.3s .1s ease-in-out both; }
+@keyframes foil { to { transform: translateX(100%); } }
+
+.ticket .body { padding: 20px 20px 0; }
+.ticket h2 { font-weight: 700; letter-spacing: -.025em; line-height: 1.06; font-size: clamp(2rem, 9vw, 2.625rem); }
+.ticket h2 span { display: block; margin-bottom: 6px; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.ticket h2 i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.facts { display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; margin-top: 14px; }
+.facts dt { font-size: .875rem; color: var(--grey); line-height: 1.3; }
+.facts dd { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.facts .wide { grid-column: 1 / -1; }
+.facts .addr { display: block; font-size: .9375rem; font-weight: 400; color: var(--grey); }
+.cheer { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+.perf { height: 0; margin: 16px 0; border-top: 2px dashed #C9C9C9; }
+
+.ticket :focus-visible, .ticket .cta:has(> button:focus-visible) { outline-color: var(--black); }
+.ticket .cta > button:focus-visible { outline: none; }
+.cta.ok > button { background: var(--teal); cursor: default; display: flex; align-items: center; gap: 10px; }
+.cta.ok > button svg { width: 22px; height: 22px; flex: none; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.action {
+  min-height: 52px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--black);
+  color: var(--black);
+  font-weight: 600;
+  font-size: .9375rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.action:hover { background: var(--surface); }
+.action.wide { grid-column: 1 / -1; }
+.action svg { width: 20px; height: 20px; flex: none; }
+.action.ok, .action.ok:hover { background: var(--teal); border-color: var(--teal); color: var(--white); }
+
+/* RSVP form */
+.rsvp label { display: block; font-weight: 600; font-size: .9375rem; margin-bottom: 6px; }
+.rsvp label span { font-weight: 400; color: var(--grey); }
+.rsvp input {
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--grey);
+  border-radius: 0;
+  background: var(--white);
+  font-size: 1rem; /* 16px keeps iOS from zooming on focus */
+}
+.rsvp input:focus { outline: 2px solid var(--black); outline-offset: 0; border-color: var(--black); }
+.rsvp input[aria-invalid="true"] { border-color: var(--red); }
+.err { margin: -8px 0 14px; color: var(--red); font-size: .875rem; font-weight: 500; }
+.note { margin-top: 10px; font-size: .875rem; line-height: 1.4; color: var(--grey); }
+.cancel { display: block; width: 100%; min-height: 44px; margin-top: 4px; font-weight: 600; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; }
+
+.replay {
+  display: block;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 0 14px;
+  font-size: .9375rem;
+  color: rgba(255, 255, 255, .85);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.replay:hover { color: var(--white); }
+noscript { position: relative; z-index: 5; display: block; padding: 24px; }
+
+@media (max-width: 430px) {
+  /* Keep "Bonus" for screen readers, show just the number */
+  .bonus small span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .facts { column-gap: 8px; }
+}
+
+@media (max-width: 350px) {
+  :root { --cut: 18px; --frame: 8px; }
+  .pad { padding: 18px 14px 20px; }
+  .done { padding: 14px; }
+  .screen h2 { font-size: 1.1875rem; }
+  .bonus { padding: 10px; gap: 10px; }
+  .bankcard .geo { width: 46%; }
+  .ticket .body { padding-inline: 16px; }
+  .ticket .band p { left: 16px; }
+  .ticket .band svg { right: -58px; }
+  .facts dd { font-size: 1.0625rem; }
+  .ticket h2 { font-size: 1.9rem; }
+}
+
+@media (min-width: 560px) {
+  .pad { padding: 28px 32px 32px; }
+  .done { padding: 18px 32px; }
+  .ticket .body { padding: 26px 28px 0; }
+  .ticket .band { height: 92px; }
+  .ticket .band p { left: 28px; }
+  .ticket .band svg { right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .cta.glow::before { opacity: .6; }
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<noscript>
+  <h1>HSBC Innovation Banking Year End Party</h1>
+  <p>Sunday, January 17, 2027 at 12:30. Abraxas Bar, 40 Lilienblum St, Tel Aviv. Turn on JavaScript to RSVP.</p>
+</noscript>
+
+<main class="stage" id="stage" data-step="welcome">
+  <p class="sr-only" role="status" id="live"></p>
+
+  <div class="signbox" id="signbox" aria-hidden="true"><div class="sign" id="sign"></div></div>
+
+  <div class="atm">
+    <div class="fascia">
+      <svg class="hex" viewBox="0 0 200 100" aria-hidden="true">
+        <path fill="#fff" d="M50 0h100v100H50z"/>
+        <path fill="#DB0011" d="M0 50 50 0v100zM200 50 150 0v100zM50 0h100l-50 50zM50 100h100l-50-50z"/>
+      </svg>
+      <b>HSBC</b>
+      <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>
+          <path class="mute" d="m16 9 6 6M22 9l-6 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="screen" id="screen">
+      <!-- Step 1 -->
+      <section class="welcome" data-view="welcome">
+        <div class="pad">
+          <p class="org">HSBC Innovation Banking</p>
+          <h1 tabindex="-1">Happy New Year!</h1>
+          <p class="lead">Your 2027 Year End Bonus is ready. It’s the fun kind.</p>
+          <div class="cta glow"><button type="button" id="insert">Insert Card &amp; Unlock Bonuses</button></div>
+        </div>
+      </section>
+
+      <!-- Step 2a -->
+      <section class="pad" data-view="processing" hidden>
+        <h2 tabindex="-1">Your bonus lands in...</h2>
+        <div class="countdown" aria-hidden="true"><span id="count">3</span></div>
+      </section>
+
+      <!-- Step 2b -->
+      <section class="pad" data-view="bonuses" hidden>
+        <h2 tabindex="-1" id="bonusTitle">Jackpot! Tap to claim</h2>
+        <ul class="stack" id="bonuses">
+          <li><button class="bonus" type="button" aria-pressed="false">
+            <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-8 8zM12 13v7M8 20h8M15 5l3-3"/></svg></span>
+            <span><small><span>Bonus </span>01</small><strong>The Pour</strong><span class="desc">Signature cocktails &amp; iconic Tel Aviv bites</span></span>
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></svg></span>
+          </button></li>
+          <li><button class="bonus" type="button" aria-pressed="false">
+            <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 1v4"/><circle cx="12" cy="13.5" r="8.5"/><path d="M3.5 13.5h17M5 9h14M5 18h14M12 5c-5 5-5 12 0 17M12 5c5 5 5 12 0 17"/></svg></span>
+            <span><small><span>Bonus </span>02</small><strong>The Sound</strong><span class="desc">Midday disco energy &amp; curated beats</span></span>
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></svg></span>
+          </button></li>
+          <li><button class="bonus" type="button" aria-pressed="false">
+            <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.4 3.4M15.6 15.6 19 19M19 5l-3.4 3.4M8.4 15.6 5 19"/></svg></span>
+            <span><small><span>Bonus </span>03</small><strong>The Celebration</strong><span class="desc">Toasting 2026 wins &amp; kicking off 2027 together</span></span>
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></svg></span>
+          </button></li>
+        </ul>
+        <button class="claim" type="button" id="claimAll">Claim All Bonuses</button>
+        <div class="cta light" id="withdrawWrap"><button type="button" id="withdraw">Withdraw Invitation</button></div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="done" data-view="done" hidden>
+        <h2 tabindex="-1">Cheers! Here’s your invite</h2>
+      </section>
+    </div>
+
+    <div class="base"><div class="slit"></div></div>
+  </div>
+
+  <div class="tray" id="tray">
+    <div class="cardbox" id="cardbox" aria-hidden="true">
+      <div class="bankcard" id="bankcard">
+        <svg class="geo" viewBox="100 0 100 100" preserveAspectRatio="xMaxYMid slice"><path fill="#fff" d="M100 50 150 0v100z"/></svg>
+        <p class="txt"><span>2027</span>Year End Bonus</p>
+      </div>
+    </div>
+
+    <article class="ticket" id="ticket" hidden>
+      <div class="paper">
+        <div class="band">
+          <svg viewBox="100 0 100 50" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><path fill="#fff" d="M100 50 150 0v50z"/></svg>
+          <p>VIP Party Pass</p>
+        </div>
+        <div class="body">
+          <h2><span>HSBC Innovation Banking</span><i> — </i>Year End Party</h2>
+          <p class="cheer">New year, new moves. Let’s dance into 2027!</p>
+          <dl class="facts">
+            <div class="wide"><dt>Date</dt><dd>Sunday, January 17, 2027</dd></div>
+            <div><dt>Venue</dt><dd>Abraxas Bar <span class="addr">40 Lilienblum St, Tel Aviv</span></dd></div>
+            <div><dt>Time</dt><dd>12:30</dd></div>
+          </dl>
+          <div class="perf"></div>
+
+          <div class="cta" id="rsvpWrap"><button type="button" id="rsvpOpen" aria-expanded="false" aria-controls="rsvpForm">Confirm Attendance (RSVP)</button></div>
+          <p class="note" id="rsvpNote" hidden></p>
+
+          <form class="rsvp" id="rsvpForm" novalidate hidden>
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="nameErr">
+            <p class="err" id="nameErr" hidden>Enter your name so we can add you to the guest list.</p>
+            <label for="diet">Dietary note <span>(optional)</span></label>
+            <input id="diet" name="dietary" autocomplete="off" maxlength="200">
+            <p class="err" id="sendErr" role="alert" hidden>Your RSVP wasn't sent. Check your connection and try again.</p>
+            <div class="cta"><button type="submit" id="rsvpSend">Confirm Attendance</button></div>
+            <button class="cancel" type="button" id="rsvpCancel">Cancel</button>
+          </form>
+
+          <div class="actions">
+            <button class="action wide" type="button" id="calendar"></button>
+            <a class="action" id="waze" target="_blank" rel="noopener noreferrer">Open in Waze</a>
+            <a class="action" id="maps" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <button class="replay" type="button" id="replay" hidden>Replay Fireworks / Intro</button>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================================================================
+   CONFIG: everything an organiser may need to change
+   ================================================================== */
+const CONFIG = {
+  // URL that receives RSVPs as a form POST (name, dietary, event).
+  // Works with Formspree, a Google Apps Script web app, or your own API.
+  // The service must answer with JSON containing "ok": true.
+  // While empty, the page runs in preview mode and tells guests nothing was sent.
+  rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbzI57jGF9Asfx4HLYxO2C6rgOXF50qMEdVFyKtRPRFrGMUj_hf1YWkHy2Fugj-vfq1-/exec',
+  event: {
+    title: 'HSBC Innovation Banking Year End Party',
+    startUtc: '20270117T103000Z', // 12:30 in Tel Aviv (UTC+2 in January)
+    endUtc:   '20270117T143000Z', // 16:30, assumed: no end time was given
+    location: 'Abraxas Bar, 40 Lilienblum St, Tel Aviv',
+    description: 'Signature cocktails, midday disco and a toast to 2027.'
+  }
+};
+
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const RED = '#DB0011', WHITE = '#FFFFFF', GOLD = '#E5C171';
+const COLORS = [RED, WHITE, GOLD];
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+
+/* ==================================================================
+   SOUND: a soft lounge loop plus bell-like effects, muted by default.
+   Everything is pure tones in C major with rounded attacks. No noise
+   bursts anywhere, so nothing can sound like a bang.
+   ================================================================== */
+const sound = (() => {
+  const BEAT = 60 / 92, BAR = BEAT * 4;
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12);
+  // Fmaj7, Em7, Dm7, Cmaj7: bass note, then chord
+  const CHORDS = [[41, 57, 60, 64, 65], [40, 55, 59, 62, 64], [38, 57, 60, 62, 65], [36, 55, 59, 60, 64]];
+  const ARP = [1, 3, 2, 4, 3, 2, 4, 3];
+  const SPARKLE = [84, 86, 88, 91, 93, 96]; // C major pentatonic, high and light
+  let ctx = null, on = false, master, dry, echo, timer = 0, nextBar = 0, bar = 0, lastSparkle = 0, claims = 0;
+
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    const limiter = ctx.createDynamicsCompressor();
+    master.connect(limiter).connect(ctx.destination);
+    dry = ctx.createGain(); dry.connect(master);
+    // Warm echo gives the notes some air
+    echo = ctx.createDelay(1); echo.delayTime.value = BEAT * .75;
+    const back = ctx.createGain(), soft = ctx.createBiquadFilter();
+    back.gain.value = .34; soft.type = 'lowpass'; soft.frequency.value = 2400;
+    echo.connect(soft).connect(back).connect(echo);
+    soft.connect(master);
+  }
+
+  // One rounded note. `attack` never drops below 12ms, so there are no clicks
+  function note(midi, at, len, vol, { type = 'sine', attack = .012, wet = .3 } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), w = ctx.createGain();
+    o.type = type; o.frequency.value = hz(midi);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + attack);
+    g.gain.setTargetAtTime(0, at + attack, len / 4);
+    w.gain.value = wet;
+    o.connect(g); g.connect(dry); g.connect(w).connect(echo);
+    o.start(at); o.stop(at + attack + len * 1.6);
+  }
+
+  function playBar(at) {
+    const [bass, ...chord] = CHORDS[bar % CHORDS.length];
+    chord.forEach(m => note(m, at, BAR * 1.5, .028, { type: 'triangle', attack: .5, wet: .2 })); // pad
+    [0, 1.5, 2, 3.5].forEach((b, i) => note(bass + (i % 2 ? 12 : 0), at + b * BEAT, .5, .09, { type: 'triangle', attack: .02, wet: 0 }));
+    ARP.forEach((n, i) => note(chord[n - 1] + 12, at + i * BEAT / 2, .55, i % 2 ? .026 : .036)); // plucks
+    if (bar % 2) note(chord[3] + 24, at + BEAT * 3, 1.2, .014, { wet: .6 });
+    bar++;
+  }
+
+  function schedule() {
+    if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + .08;
+    while (nextBar < ctx.currentTime + .6) { playBar(nextBar); nextBar += BAR; }
+  }
+
+  const run = (notes, step, len, vol, opts) => notes.forEach((m, i) => note(m, ctx.currentTime + .01 + i * step, len, vol, opts));
+  const fx = {
+    insert: () => { claims = 0; run([60, 64, 67, 72], .11, .7, .06); },
+    count:  () => run([67], 0, .5, .06),
+    claim:  () => run([[76, 79], [79, 84], [84, 88]][claims++ % 3], .09, .7, .06),
+    print:  () => run([60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84], .15, .4, .035),
+    // Fireworks: a small falling glitter of bells, never more than a few per second
+    sparkle: () => {
+      if (ctx.currentTime - lastSparkle < .28) return;
+      lastSparkle = ctx.currentTime;
+      const top = 2 + Math.floor(Math.random() * 4);
+      run([SPARKLE[top], SPARKLE[top - 1], SPARKLE[top - 2]], .08, .8, .016, { wet: .7 });
+    },
+    chime:  () => run([72, 76, 79, 84, 88], .12, 1.3, .05, { wet: .5 })
+  };
+
+  // Do not keep playing in a background tab
+  document.addEventListener('visibilitychange', () => {
+    if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume();
+  });
+
+  return {
+    toggle() {
+      on = !on;
+      if (on && !ctx) init();
+      if (on) ctx.resume();
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(on ? .9 : 0, now, on ? .35 : .12); // fade, never cut
+      clearInterval(timer);
+      if (on) { schedule(); timer = setInterval(schedule, 150); }
+      return on;
+    },
+    play(name) { if (on && ctx) fx[name](); }
+  };
+})();
+
+/* ==================================================================
+   FIREWORKS + CONFETTI: two canvases, one animation loop
+   ================================================================== */
+const show = (() => {
+  const sky = $('sky'), front = $('confetti');
+  const s = sky.getContext('2d'), c = front.getContext('2d');
+  const MAX_SPARKS = 1500;
+  let W = 0, H = 0, last = 0, nextAmbient = 0, avg = 16, quality = 1, frontDirty = false;
+  let sparks = [], rockets = [], flashes = [], confetti = [], queue = [];
+
+  // Pre-rendered glow per colour: far cheaper than shadowBlur
+  const glow = Object.fromEntries(COLORS.map(col => {
+    const g = document.createElement('canvas'); g.width = g.height = 128;
+    const x = g.getContext('2d'), r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, col); r.addColorStop(.25, col + '66'); r.addColorStop(1, col + '00');
+    x.fillStyle = r; x.fillRect(0, 0, 128, 128);
+    return [col, g];
+  }));
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    for (const [el, ctx] of [[sky, s], [front, c]]) {
+      el.width = Math.round(W * dpr); el.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (reduced.matches) still();
+  }
+
+  const spark = (x, y, vx, vy, color, life, alpha, tail) =>
+    sparks.length < MAX_SPARKS && sparks.push({ x, y, vx, vy, color, life, age: 0, alpha, tail });
+
+  // Outline and inner cross of the HSBC hexagon, as unit vectors (2:1 ratio)
+  const HEX = (() => {
+    const lines = [[-2,0,-1,-1],[-1,-1,1,-1],[1,-1,2,0],[2,0,1,1],[1,1,-1,1],[-1,1,-2,0],[-1,-1,1,1],[1,-1,-1,1],[-1,-1,-1,1],[1,-1,1,1]];
+    const pts = [];
+    for (const [a, b, p, q] of lines) for (let i = 0; i < 11; i++) pts.push([a + (p - a) * i / 11, b + (q - b) * i / 11]);
+    return pts;
+  })();
+
+  function burst(x, y, { color = pick(COLORS), power = 1, alpha = .6, kind = 'round' } = {}) {
+    flashes.push({ x, y, color, age: 0, life: .45, r: 90 * power, alpha });
+    const base = Math.min(W, 900) * .42 * power + 90;
+    if (kind === 'hex') {
+      for (const [px, py] of HEX) spark(x, y, px * base * .85, py * base * .85, color, rand(1.5, 1.9), alpha, .06);
+      return;
+    }
+    const n = Math.round(70 * quality * Math.min(power, 1.3)), willow = color === GOLD;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + rand(-.05, .05), v = base * (kind === 'ring' ? rand(.95, 1.05) : Math.sqrt(Math.random()) * 1.15);
+      const mixed = Math.random() < .14 ? WHITE : color;
+      spark(x, y, Math.cos(a) * v, Math.sin(a) * v, mixed, rand(1.1, 1.8) * (willow ? 1.35 : 1), alpha, willow ? .2 : .12);
+    }
+  }
+
+  function launch(opts = {}) {
+    const x = opts.x ?? rand(.1, .9) * W, y = opts.y ?? rand(.1, .42) * H;
+    const life = rand(.6, .85);
+    rockets.push({ x, y0: H + 10, y, age: 0, life, opts: { color: pick(COLORS), ...opts } });
+  }
+
+  // Timed volley on the same clock as the loop, so it pauses with the tab
+  function volley(count, seconds, opts = {}) {
+    if (reduced.matches) return;
+    for (let i = 0; i < count; i++) {
+      queue.push({ in: seconds * i / count + rand(0, .08), opts: { alpha: .95, power: rand(.9, 1.3), kind: pick(['round', 'round', 'ring']), ...opts } });
+    }
+  }
+
+  function throwConfetti(count) {
+    if (reduced.matches) return;
+    count = Math.round(count * quality * Math.min(1.4, .7 + W / 1600));
+    for (let i = 0; i < count; i++) {
+      const left = i % 2;
+      confetti.push({
+        x: left ? -10 : W + 10, y: H * rand(.55, .85),
+        vx: (left ? 1 : -1) * rand(.25, 1.05) * Math.min(W, 1100), vy: -rand(.7, 1.5) * H,
+        size: rand(6, 12), rot: rand(0, 6.3), spin: rand(-5, 5), flip: rand(0, 6.3), flipV: rand(5, 11),
+        color: pick(COLORS), tri: Math.random() < .5, age: 0, life: rand(3.4, 5), sway: rand(0, 6.3)
+      });
+    }
+  }
+
+  function drawSky(dt) {
+    s.clearRect(0, 0, W, H);
+    s.globalCompositeOperation = 'lighter';
+    s.lineCap = 'round';
+
+    rockets = rockets.filter(r => {
+      r.age += dt;
+      const p = Math.min(r.age / r.life, 1), e = 1 - (1 - p) ** 2, y = r.y0 + (r.y - r.y0) * e;
+      s.globalAlpha = .55 * (1 - p * .6); s.strokeStyle = GOLD; s.lineWidth = 1.6;
+      s.beginPath(); s.moveTo(r.x, y); s.lineTo(r.x, y + 34 * (1 - p) + 4); s.stroke();
+      if (p < 1) return true;
+      burst(r.x, r.y, r.opts);
+      if ((r.opts.alpha || 0) > .8) sound.play('sparkle');
+      return false;
+    });
+
+    flashes = flashes.filter(f => {
+      f.age += dt;
+      const k = 1 - f.age / f.life;
+      if (k <= 0) return false;
+      s.globalAlpha = k * f.alpha * .8;
+      s.drawImage(glow[f.color], f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      return true;
+    });
+
+    const drag = Math.exp(-2.1 * dt);
+    sparks = sparks.filter(p => {
+      p.age += dt;
+      const k = 1 - p.age / p.life;
+      if (k <= 0) return false;
+      p.vx *= drag; p.vy = p.vy * drag + 62 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      // Sparks twinkle as they die
+      s.globalAlpha = p.alpha * Math.min(1, k * 1.7) * (k < .35 ? .55 + Math.random() * .45 : 1);
+      s.strokeStyle = p.color; s.lineWidth = 1 + 1.4 * k;
+      s.beginPath(); s.moveTo(p.x, p.y); s.lineTo(p.x - p.vx * p.tail - .1, p.y - p.vy * p.tail); s.stroke();
+      return true;
+    });
+    s.globalAlpha = 1;
+  }
+
+  function drawConfetti(dt) {
+    if (!confetti.length && !frontDirty) return;
+    c.clearRect(0, 0, W, H);
+    frontDirty = confetti.length > 0;
+    const drag = Math.exp(-1.7 * dt);
+    confetti = confetti.filter(p => {
+      p.age += dt;
+      if (p.age > p.life || p.y > H + 40) return false;
+      p.vx *= drag; p.vy = p.vy * drag + 420 * dt;
+      p.x += (p.vx + Math.sin(p.age * 3 + p.sway) * 34) * dt; p.y += p.vy * dt;
+      p.rot += p.spin * dt; p.flip += p.flipV * dt;
+      const f = Math.cos(p.flip), z = p.size;
+      c.save();
+      c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, f);
+      c.globalAlpha = Math.min(1, (p.life - p.age) * 2);
+      const shape = () => {
+        c.beginPath();
+        // Triangles come from the HSBC hexagon; the rest are foil strips
+        if (p.tri) { c.moveTo(-z, -z / 2); c.lineTo(z, -z / 2); c.lineTo(0, z / 2); c.closePath(); }
+        else c.rect(-z / 2, -z * .8, z, z * 1.6);
+        c.fill();
+      };
+      c.fillStyle = p.color; shape();
+      // Metallic sheen: bright when facing the viewer, dark on the back
+      c.globalAlpha *= f > 0 ? Math.max(0, f - .6) * 1.6 : .28;
+      c.fillStyle = f > 0 ? '#fff' : '#000'; shape();
+      c.restore();
+      return true;
+    });
+  }
+
+  // Reduced motion: one calm, motionless sky
+  function still() {
+    sparks = []; rockets = []; flashes = [];
+    burst(W * .2, H * .2, { color: GOLD, alpha: .5 });
+    burst(W * .82, H * .3, { color: RED, alpha: .5 });
+    for (let i = 0; i < 12; i++) drawSky(.05);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (reduced.matches) return;
+    const raw = now - last; last = now;
+    const dt = Math.min(raw, 50) / 1000;
+    // Shed particles on slow devices rather than dropping frames
+    if (raw < 200) avg += (raw - avg) * .03;
+    quality = avg > 22 ? Math.max(.4, quality - .004) : Math.min(1, quality + .001);
+
+    queue = queue.filter(q => (q.in -= dt) > 0 || (launch(q.opts), false));
+    nextAmbient -= dt;
+    if (nextAmbient <= 0) {
+      launch({ alpha: .6, power: rand(.6, 1), kind: pick(['round', 'round', 'ring']) });
+      nextAmbient = rand(.9, 2) * (W > 900 ? .6 : 1);
+    }
+    drawSky(dt); drawConfetti(dt);
+  }
+
+  let resizeTimer;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 80); });
+  reduced.addEventListener('change', () => {
+    queue = []; confetti = []; c.clearRect(0, 0, W, H);
+    if (reduced.matches) still(); else sparks = [];
+  });
+  resize(); requestAnimationFrame(frame);
+
+  return {
+    // Gold sparkler fountain rising from a point on the page
+    fountain(x, y, n = 46) {
+      if (reduced.matches) return;
+      for (let i = 0; i < n * quality; i++) {
+        const a = -Math.PI / 2 + rand(-1.15, 1.15), v = rand(120, 430);
+        spark(x, y, Math.cos(a) * v, Math.sin(a) * v, Math.random() < .25 ? WHITE : GOLD, rand(.7, 1.5), .95, .07);
+      }
+    },
+    unlock() { volley(6, .9); },
+    small() { volley(1, .1, { power: .8 }); },
+    finale() {
+      volley(1, .1, { kind: 'hex', color: RED, x: W / 2, y: H * .3, power: 1.25 });
+      volley(18, 3.4);
+      throwConfetti(170);
+      setTimeout(() => throwConfetti(90), 900);
+    },
+    mini() { volley(1, .1, { kind: 'hex', color: WHITE, x: W / 2, y: H * .25 }); volley(5, .9); throwConfetti(60); }
+  };
+})();
+
+/* ==================================================================
+   3D SIGN: each digit is a stack of layers, white face on a red body
+   ================================================================== */
+const sign = (() => {
+  const root = $('sign'), LAYERS = 13;
+  const digits = [...'2027'].map(ch => {
+    const digit = document.createElement('div'), sway = document.createElement('div');
+    digit.className = 'digit'; sway.className = 'sway';
+    for (let i = LAYERS - 1; i >= 0; i--) {
+      const layer = document.createElement('i');
+      layer.textContent = ch;
+      layer.style.setProperty('--z', (LAYERS / 2 - i) * .026 + 'em');
+      layer.style.setProperty('--shade', i === 0 ? WHITE : `color-mix(in srgb, ${RED}, #000 ${8 + i * 4}%)`);
+      sway.append(layer);
+    }
+    digit.append(sway); root.append(digit);
+    return digit;
+  });
+  const last = digits[3];
+  const set = ch => last.querySelectorAll('i').forEach(l => { l.textContent = ch; });
+  const sparkle = (el, n) => {
+    const b = el.getBoundingClientRect();
+    show.fountain(b.left + b.width / 2, b.top + b.height * .4, n);
+  };
+  const spin = (el, frames, ms, easing, delay = 0) =>
+    el.animate(frames, { duration: ms, easing, delay, fill: 'backwards' }).finished;
+
+  // The whole sign leans towards the pointer
+  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => {
+    if (reduced.matches) return;
+    root.style.setProperty('--ry', (e.clientX / innerWidth - .5) * 24 + 'deg');
+    root.style.setProperty('--rx', (.5 - e.clientY / innerHeight) * 14 + 'deg');
+  });
+
+  return {
+    // The New Year moment: 2026 rolls over to 2027
+    async newYear() {
+      if (reduced.matches) return;
+      set('6');
+      digits.forEach((d, i) => spin(d, { transform: ['translateY(-140%) rotateX(80deg)', 'translateY(0) rotateX(0)'], opacity: [0, 1] }, 700, 'cubic-bezier(.3,1.5,.5,1)', i * 90));
+      await wait(1350);
+      await spin(last, { transform: ['rotateX(0)', 'rotateX(90deg)'] }, 170, 'ease-in');
+      set('7');
+      sparkle(last, 70);
+      sound.play('claim');
+      await spin(last, { transform: ['rotateX(-90deg)', 'rotateX(0)'] }, 620, 'cubic-bezier(.3,1.9,.5,1)');
+      this.cheer();
+    },
+    // Digits jump one after another
+    cheer(big = false) {
+      if (reduced.matches) return;
+      digits.forEach((d, i) => spin(d, [
+        { transform: 'translateY(0) rotateY(0)' },
+        { transform: `translateY(${big ? -46 : -22}%) rotateY(${big ? 180 : 0}deg)`, offset: .45, easing: 'ease-in' },
+        { transform: `translateY(0) rotateY(${big ? 360 : 0}deg)` }
+      ], big ? 800 : 480, 'ease-out', i * 80));
+      if (big) digits.forEach((d, i) => setTimeout(sparkle, i * 80 + 250, d, 40));
+    }
+  };
+})();
+
+/* ==================================================================
+   JOURNEY
+   ================================================================== */
+const screenEl = $('screen'), tray = $('tray'), card = $('bankcard'), cardbox = $('cardbox'), ticket = $('ticket');
+const bonusButtons = [...document.querySelectorAll('.bonus')];
+let busy = false;
+
+const animate = (el, frames, ms, easing = EASE, extra = {}) =>
+  el.animate(frames, { duration: reduced.matches ? 1 : ms, easing, ...extra }).finished;
+const say = text => { $('live').textContent = text; };
+
+// Swap the ATM screen content while the glass resizes to fit
+function setView(name, { focus = true } = {}) {
+  const from = screenEl.offsetHeight;
+  $('stage').dataset.step = name;
+  let next;
+  screenEl.querySelectorAll('[data-view]').forEach(v => {
+    v.hidden = v.dataset.view !== name;
+    if (!v.hidden) next = v;
+  });
+  const to = screenEl.offsetHeight;
+  if (from !== to) animate(screenEl, { height: [from + 'px', to + 'px'] }, 450);
+  animate(next, { opacity: [0, 1], transform: ['translateX(48px)', 'none'] }, 420);
+  if (focus) next.querySelector('[tabindex="-1"]').focus({ preventScroll: true });
+}
+
+const cardRest = 'translateY(-34%)', cardIn = 'translateY(-101%)';
+// The box is as tall as the part of the card that shows
+function fitCard() { if (!cardbox.hidden && !busy) cardbox.style.height = card.offsetHeight * .66 + 'px'; }
+addEventListener('resize', fitCard);
+
+async function insertCard() {
+  if (busy) return;
+  busy = true;
+  sound.play('insert');
+  show.unlock();
+  await animate(card, { transform: [cardRest, cardIn] }, 550, 'cubic-bezier(.6,0,.7,.4)', { fill: 'forwards' });
+  $('count').textContent = '3';
+  setView('processing');
+  await Promise.all([
+    countdown(),
+    animate(cardbox, { height: [cardbox.offsetHeight + 'px', '0px'] }, 400)
+      .then(() => { cardbox.hidden = true; })
+  ]);
+  setView('bonuses');
+  sign.cheer(true);
+  if (!reduced.matches) bonusButtons.forEach((b, i) =>
+    animate(b, { transform: ['translateY(-70%)', 'none'], opacity: [0, 1] }, 520, EASE, { delay: i * 110, fill: 'backwards' }));
+  busy = false;
+}
+
+// New Year countdown, 1.2 seconds in all
+async function countdown() {
+  for (const n of ['3', '2', '1']) {
+    $('count').textContent = n;
+    sound.play('count');
+    animate($('count'), { transform: ['translateZ(-500px) rotateY(-80deg)', 'translateZ(0) rotateY(0)', 'translateZ(60px) rotateY(8deg)'], opacity: [0, 1, 1] }, 390);
+    await wait(400);
+  }
+}
+
+function claim(btn) {
+  if (btn.getAttribute('aria-pressed') === 'true') return;
+  btn.setAttribute('aria-pressed', 'true');
+  animate(btn, { transform: ['perspective(700px) rotateX(0)', 'perspective(700px) rotateX(360deg)'] }, 650);
+  sign.cheer();
+  sound.play('claim');
+  show.small();
+  if (bonusButtons.every(b => b.getAttribute('aria-pressed') === 'true')) {
+    $('claimAll').disabled = true;
+    $('claimAll').textContent = 'All Bonuses Claimed';
+    $('bonusTitle').textContent = 'You’re all set to party!';
+    $('withdrawWrap').classList.add('glow');
+    say('All bonuses claimed. You can withdraw your invitation.');
+    if (document.activeElement === document.body || document.activeElement === $('claimAll')) $('withdraw').focus({ preventScroll: true });
+  }
+}
+
+async function claimAll() {
+  for (const b of bonusButtons) {
+    if (b.getAttribute('aria-pressed') === 'true') continue;
+    claim(b);
+    await wait(reduced.matches ? 0 : 130);
+  }
+}
+
+async function withdraw() {
+  if (busy) return;
+  busy = true;
+  // Nobody has to claim first: withdrawing collects anything left over
+  if (bonusButtons.some(b => b.getAttribute('aria-pressed') !== 'true')) { await claimAll(); await wait(350); }
+  setView('done');
+  scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
+  show.finale();
+  sign.cheer(true);
+  sound.play('print');
+  ticket.hidden = false;
+  ticket.inert = true;
+  const h = ticket.offsetHeight;
+  // The paper is fed out in short pulls, like a real receipt printer
+  const stops = [0, .16, .2, .42, .46, .7, .74, 1], at = [0, .16, .22, .42, .48, .68, .74, 1];
+  await Promise.all([
+    animate(tray, stops.map((p, i) => ({ height: p * h + 'px', offset: at[i] })), 1700, 'linear'),
+    animate(ticket, stops.map((p, i) => ({ transform: `translateY(${(p - 1) * h}px)`, offset: at[i] })), 1700, 'linear')
+  ]);
+  ticket.inert = false;
+  ticket.classList.add('landed');
+  // The pass swings on the slot as it lands
+  tray.style.overflow = 'visible';
+  animate(ticket, { transform: ['perspective(900px) rotateX(0)', 'perspective(900px) rotateX(-16deg)', 'perspective(900px) rotateX(9deg)', 'perspective(900px) rotateX(-4deg)', 'perspective(900px) rotateX(0)'], transformOrigin: ['50% 0', '50% 0'] }, 1100, 'ease-in-out');
+  $('replay').hidden = false;
+  sound.play('chime');
+  say('Your invitation: Year End Party, Sunday, January 17, 2027, 12:30, Abraxas Bar.');
+  busy = false;
+}
+
+function replay() {
+  if (busy) return;
+  tray.style.overflow = '';
+  ticket.hidden = true; ticket.classList.remove('landed'); $('replay').hidden = true;
+  bonusButtons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+  $('claimAll').disabled = false; $('claimAll').textContent = 'Claim All Bonuses';
+  $('bonusTitle').textContent = 'Jackpot! Tap to claim';
+  $('withdrawWrap').classList.remove('glow');
+  cardbox.hidden = false; card.getAnimations().forEach(a => a.cancel()); fitCard();
+  scrollTo({ top: 0 });
+  setView('welcome');
+  animate(card, { transform: [cardIn, cardRest] }, 600);
+  sign.newYear();
+  show.unlock();
+}
+
+/* ==================================================================
+   INVITATION ACTIONS
+   ================================================================== */
+const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></svg>';
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5"/></svg>';
+$('calendar').innerHTML = CAL + 'Add to Calendar';
+
+function buildIcs({ title, startUtc, endUtc, location, description }) {
+  const esc = t => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  // RFC 5545: lines over 75 octets are folded (all content here is ASCII)
+  const fold = l => l.replace(/(.{73})(?=.)/g, '$1\r\n ');
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Year End Party//Invitation//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', 'UID:year-end-party-20270117@invitation', 'DTSTAMP:' + stamp,
+    'DTSTART:' + startUtc, 'DTEND:' + endUtc,
+    'SUMMARY:' + esc(title), 'LOCATION:' + esc(location), 'DESCRIPTION:' + esc(description),
+    'STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR', ''
+  ].map(fold).join('\r\n');
+}
+
+$('calendar').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([buildIcs(CONFIG.event)], { type: 'text/calendar;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'year-end-party.ics' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $('calendar').classList.add('ok');
+  $('calendar').innerHTML = CHECK + 'Calendar file downloaded';
+  say('Calendar file downloaded. Open it to save the date.');
+  sound.play('claim');
+});
+
+const place = encodeURIComponent(CONFIG.event.location);
+$('waze').href = `https://waze.com/ul?q=${place}&navigate=yes`;
+$('maps').href = `https://www.google.com/maps/search/?api=1&query=${place}`;
+
+const form = $('rsvpForm'), nameInput = $('name');
+function openForm(open) {
+  form.hidden = !open;
+  $('rsvpWrap').hidden = open;
+  $('rsvpOpen').setAttribute('aria-expanded', String(open));
+  if (open) {
+    animate(form, { opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, 300);
+    nameInput.focus();
+  }
+}
+function showConfirmed(note) {
+  openForm(false);
+  $('rsvpWrap').classList.add('ok');
+  $('rsvpOpen').innerHTML = CHECK + 'Confirmed – See You There!';
+  $('rsvpOpen').removeAttribute('aria-expanded');
+  $('rsvpOpen').setAttribute('aria-disabled', 'true');
+  $('rsvpNote').textContent = note; $('rsvpNote').hidden = !note;
+}
+
+$('rsvpOpen').addEventListener('click', () => { if (!$('rsvpWrap').classList.contains('ok')) openForm(true); });
+$('rsvpCancel').addEventListener('click', () => { openForm(false); $('rsvpOpen').focus(); });
+nameInput.addEventListener('input', () => { nameInput.removeAttribute('aria-invalid'); $('nameErr').hidden = true; });
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = nameInput.value.trim(), send = $('rsvpSend');
+  if (send.disabled) return;
+  $('sendErr').hidden = true;
+  if (!name) {
+    nameInput.setAttribute('aria-invalid', 'true'); $('nameErr').hidden = false; nameInput.focus();
+    return;
+  }
+  if (CONFIG.rsvpEndpoint) {
+    send.disabled = true; send.textContent = 'Sending...';
+    try {
+      const res = await fetch(CONFIG.rsvpEndpoint, {
+        method: 'POST', headers: { Accept: 'application/json' },
+        body: new URLSearchParams({ name, dietary: $('diet').value.trim(), event: CONFIG.event.title })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      // Apps Script can answer 200 with an error page, so insist on a real {"ok": true}
+      if ((await res.json()).ok !== true) throw new Error('RSVP was not saved');
+      // Remember only the fact of the reply, so a repeat visit shows it
+      try { localStorage.setItem('yep-2027-rsvp', '1'); } catch { /* private mode */ }
+    } catch {
+      $('sendErr').hidden = false;
+      return;
+    } finally {
+      send.disabled = false; send.textContent = 'Confirm Attendance';
+    }
+  }
+  showConfirmed(CONFIG.rsvpEndpoint ? '' : 'Preview mode: RSVPs are not connected yet, so this reply was not sent.');
+  $('rsvpOpen').focus({ preventScroll: true });
+  $('rsvpWrap').scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+  say(`Confirmed. See you there, ${name}!`);
+  show.mini();
+  sign.cheer(true);
+  sound.play('chime');
+});
+
+/* ==================================================================
+   WIRING
+   ================================================================== */
+$('insert').addEventListener('click', insertCard);
+card.addEventListener('click', insertCard);
+bonusButtons.forEach(b => b.addEventListener('click', () => claim(b)));
+$('claimAll').addEventListener('click', claimAll);
+$('withdraw').addEventListener('click', withdraw);
+$('replay').addEventListener('click', replay);
+$('sound').addEventListener('click', () => $('sound').setAttribute('aria-pressed', String(sound.toggle())));
+
+fitCard();
+sign.newYear();
+try { if (CONFIG.rsvpEndpoint && localStorage.getItem('yep-2027-rsvp')) showConfirmed(''); } catch { /* private mode */ }
+})();
+</script>
+</body>
+</html>
